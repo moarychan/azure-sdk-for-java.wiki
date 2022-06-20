@@ -74,7 +74,7 @@ spring.cloud.azure.active-directory.authorization-clients.xxx.authorization-gran
 - [Microsoft identity platform and OAuth 2.0 On-Behalf-Of flow](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-on-behalf-of-flow#first-case-access-token-request-with-a-shared-secret)
 - [Microsoft identity platform and OAuth 2.0 authorization code flow](https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-auth-code-flow#request-an-access-token-with-a-certificate-credential)
 
-### How does Spring Security achieve this feature? 
+### How does Spring Security achieve these features? 
 
 Spring security provides the base implementation for each authorization grant type and client authentication.
 
