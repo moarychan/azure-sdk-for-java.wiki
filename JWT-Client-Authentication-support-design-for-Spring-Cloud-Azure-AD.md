@@ -27,7 +27,7 @@ spring.cloud.azure.active-directory.authorization-clients.azure.client-authentic
 Users can set the client authentication method for the **other** OAuth2 clients.
 
 ```properties
-spring.cloud.azure.active-directory.authorization-clients.**xxx**.client-authentication-method=private_key_jwt
+spring.cloud.azure.active-directory.authorization-clients.xxx.client-authentication-method=private_key_jwt
 ```
 
 
@@ -60,13 +60,13 @@ It's recommended to use the authorization grant type `urn:ietf:params:oauth:gran
 Compatible usage:
 
 ```properties
-spring.cloud.azure.active-directory.authorization-clients.**xxx**.authorization-grant-type=on_behalf_of
+spring.cloud.azure.active-directory.authorization-clients.xxx.authorization-grant-type=on_behalf_of
 ```
 
 New usage:
 
 ```properties
-spring.cloud.azure.active-directory.authorization-clients.**xxx**.authorization-grant-type=urn:ietf:params:oauth:grant-type:jwt-bearer
+spring.cloud.azure.active-directory.authorization-clients.xxx.authorization-grant-type=urn:ietf:params:oauth:grant-type:jwt-bearer
 ```
 
 ### How does the Azure AD support these features?
@@ -191,7 +191,9 @@ so we may use the below 2 solutions:
 
   **Legacy issues:**
 
-  - The `AadOboOAuth2AuthorizedClientProvider` should be only deprecated ?
+  - The `AadOboOAuth2AuthorizedClientProvider` should be deprecated ?
+    
+    Part of the Conditional Access functionality will also be deprecated because it is customized based on the MSAL4J library.
   - How do the users want to use the old usage of `ON_BEHALF_OF`? 
 
     Maybe some users still want to use this grant type `ON_BEHALF_OF` based on `MSAL4J` library.
@@ -208,7 +210,7 @@ https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-on-beh
 
 ##### Match JWT_BEARER authorized client provider
 
-Due to enabling the default authorization grant type `JWT_BEARER `, the `JwtBearerOAuth2AuthorizedClientProvider` limits the principal type must be `Jwt`, so we must change the default jwt authentication converter, and use the default converter `JwtAuthenticationConverter` instead in `AadResourceServerWebSecurityConfigurerAdapter`, it's required when the authorization grant type is *JWT_BEARER*; so we should deprecate the ~~`AadOAuth2AuthenticatedPrincipal`~~, and~~`AadJwtBearerTokenAuthenticationConverter`~~ classes.
+Due to enabling the default authorization grant type `JWT_BEARER `, the `JwtBearerOAuth2AuthorizedClientProvider` limits the principal type must be `Jwt`, so we must change the default jwt authentication converter, and use the default converter `JwtAuthenticationConverter` instead in `AadResourceServerWebSecurityConfigurerAdapter`, it's required when the authorization grant type is *JWT_BEARER*; so we should deprecate the ~~AadOAuth2AuthenticatedPrincipal~~, and ~~AadJwtBearerTokenAuthenticationConverter~~ classes.
 
 ### Research: support this feature in Azure AD B2C starter
 The built-in user flows do not support using JWT client authentication, my test failed, and I create the below  issues to ask MS doc:
