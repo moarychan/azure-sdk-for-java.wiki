@@ -1,7 +1,6 @@
 ## Design for JWT Client Authentication of Spring Cloud Azure Active Directory Starter
 
-
-Azure AD provides a more secure way to authenticate OAuth2 clients, and Spring Security already supports this feature too.
+Azure AD provides a more secure way to authenticate OAuth2 clients using certificate credentials, and Spring Security already supports this feature too.
 
 ### Goal
 - Support JWT Client Authentication in Azure AD starters.
