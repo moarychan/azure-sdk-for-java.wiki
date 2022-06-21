@@ -1,6 +1,17 @@
 ## Design for JWT Client Authentication of Spring Cloud Azure Active Directory Starter
 
-Azure AD provides a more secure way to authenticate OAuth2 clients using certificate credentials, and Spring Security already supports this feature too.
+- The client authentication method `PRIVATE_KEY_JWT` is not supported
+
+The Azure AD supports the below client authentication methods, see the [Client Authentication](https://openid.net/specs/openid-connect-core-1_0.html#ClientAuthentication), [rfc7523](https://datatracker.ietf.org/doc/html/rfc7523):
+> - CLIENT_SECRET_BASIC
+> - CLIENT_SECRET_POST
+> - PRIVATE_KEY_JWT
+
+Spring Security OAuth2 library already supports these client authentication methods, but the method 'PRIVATE_KEY_JWT' is not yet supported by Spring Cloud Azure Starter Active Directory. Currently, users must use the client id and client secret to finish the OAuth2 client authentication.
+
+- The Authorization grant type `JWT_BEARER` is not supported
+
+Spring Cloud Azure Starter Active Directory already supports similar functionality to grant type `JWT_BEARER` via `ON_BEHALF_OF`, it does not follow the Spring Security OAuth2 pattern, so it's necessary to change to use the authorization grant type `JWT_BEARER` to support both grant types, but in order to better solve the first problem, this authorization type must also be supported together.
 
 ### Goal
 - Support JWT Client Authentication in Azure AD starters.
@@ -49,6 +60,99 @@ spring.cloud.azure.active-directory.credential.client-certificate-password=xxx
 NOTE:
 
 Only files with the **'.pfx'** or **'.p12'** extension are supported., the certificate requires a password.
+
+The old usage of the client secret:
+```YAML
+spring:
+  cloud:
+    azure:
+# Properties like spring.cloud.azure.credential.client-id are global properties.
+# Properties like spring.cloud.azure.active-directory.credential.client-id are AAD properties.
+# If AAD properties is not configured, global properties will be used.
+#      credential:
+#        client-id:
+#        client-secret:
+#      profile:
+#        tenant-id:
+      active-directory:
+        enabled: true
+        credential:
+          client-id: ${AZURE_CLIENT_ID}
+          client-secret: ${AZURE_CLIENT_SECRET}
+        profile:
+          tenant-id: ${AZURE_TENANT_ID}
+        user-group:
+          allowed-group-names: group1,group2
+          allowed-group-ids: <group1-id>,<group2-id>
+        post-logout-redirect-uri: http://localhost:8080
+        authorization-clients:
+          arm:
+            on-demand: true
+            scopes: https://management.core.windows.net/user_impersonation
+          graph:
+            scopes:
+              - https://graph.microsoft.com/User.Read
+              - https://graph.microsoft.com/Directory.Read.All
+          webapiA:
+            scopes:
+              - ${WEB_API_A_APP_ID_URL}/Obo.WebApiA.ExampleScope
+          webapiB:
+            scopes:
+              - ${WEB_API_B_APP_ID_URL}/.default
+            authorization-grant-type: client_credentials
+```
+
+The new usage of the client certificate:
+```YAML
+# WebapiA is an optional client, we can access obo resource servers.
+# We can also access a custom server according to the webapiA client.
+
+spring:
+  cloud:
+    azure:
+# Properties like spring.cloud.azure.credential.client-id are global properties.
+# Properties like spring.cloud.azure.active-directory.credential.client-id are AAD properties.
+# If AAD properties is not configured, global properties will be used.
+#      credential:
+#        client-id:
+#        client-certificate-path: ${AZURE_CERTIFICATE_PATH}
+#        client-certificate-password: ${AZURE_CERTIFICATE_PASSWORD}
+#      profile:
+#        tenant-id:
+      active-directory:
+        enabled: true
+        credential:
+          client-id: ${AZURE_CLIENT_ID}
+          client-certificate-path: ${AZURE_CERTIFICATE_PATH}
+          client-certificate-password: ${AZURE_CERTIFICATE_PASSWORD}
+        profile:
+          tenant-id: ${AZURE_TENANT_ID}
+        user-group:
+          allowed-group-names: group1,group2
+          allowed-group-ids: <group1-id>,<group2-id>
+        post-logout-redirect-uri: http://localhost:8080
+        authorization-clients:
+          azure:
+            client-authentication-method: private_key_jwt
+          arm:
+            client-authentication-method: private_key_jwt
+            on-demand: true
+            scopes: https://management.core.windows.net/user_impersonation
+          graph:
+            client-authentication-method: private_key_jwt
+            scopes:
+              - https://graph.microsoft.com/User.Read
+              - https://graph.microsoft.com/Directory.Read.All
+          webapiA:
+            client-authentication-method: private_key_jwt
+            scopes:
+              - ${WEB_API_A_APP_ID_URL}/Obo.WebApiA.ExampleScope
+          webapiB:
+            client-authentication-method: private_key_jwt
+            scopes:
+              - ${WEB_API_B_APP_ID_URL}/.default
+            authorization-grant-type: client_credentials
+```
 
 #### Use Spring Security's authorization grant type `JWT_BEARER` instead of `ON_BEHALF_OF`
 
