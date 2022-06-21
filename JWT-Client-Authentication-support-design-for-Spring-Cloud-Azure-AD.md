@@ -190,9 +190,11 @@ so we may use the below 2 solutions:
 
   **Legacy issues:**
 
-  - The `AadOboOAuth2AuthorizedClientProvider` should be deprecated ?
+  - The `AadOboOAuth2AuthorizedClientProvider` should be deprecated?
     
-    Part of the Conditional Access functionality will also be deprecated because it is customized based on the MSAL4J library.
+    Part of the Conditional Access functionality will also be deprecated too because it is customized based on the MSAL4J library.
+    Yes, we choose this.
+
   - How do the users want to use the old usage of `ON_BEHALF_OF`? 
 
     Maybe some users still want to use this grant type `ON_BEHALF_OF` based on `MSAL4J` library.
