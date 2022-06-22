@@ -296,12 +296,11 @@ so we may use the below 2 solutions:
 
   - The `AadOboOAuth2AuthorizedClientProvider` should be deprecated?
     
-    Part of the Conditional Access functionality will also be deprecated too because it is customized based on the MSAL4J library.
-    Yes, we choose this.
+    Yes, part of the Conditional Access functionality will also be deprecated too because it is customized based on the MSAL4J library.
 
   - How do the users want to use the old usage of `ON_BEHALF_OF`? 
 
-    Maybe some users still want to use this grant type `ON_BEHALF_OF` based on `MSAL4J` library.
+    The configuration of the grant type `ON_BEHALF_OF` is still exposed to users, it's more readable than the value of `JWT_BEARER`, but it's not meant to enable `AadOboOAuth2AuthorizedClientProvider`'s functionality.
 
 ##### Design the client authentication parameter converter
 
@@ -315,7 +314,7 @@ https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-on-beh
 
 ##### Match JWT_BEARER authorized client provider
 
-Due to enabling the default authorization grant type `JWT_BEARER `, the `JwtBearerOAuth2AuthorizedClientProvider` limits the principal type must be `Jwt`, so we must change the default jwt authentication converter, and use the default converter `JwtAuthenticationConverter` instead in `AadResourceServerWebSecurityConfigurerAdapter`, it's required when the authorization grant type is *JWT_BEARER*; so we should deprecate the ~~AadOAuth2AuthenticatedPrincipal~~, and ~~AadJwtBearerTokenAuthenticationConverter~~ classes.
+Due to enabling the default authorization grant type `JWT_BEARER `, the `JwtBearerOAuth2AuthorizedClientProvider` limits the principal type must be `Jwt`, so we must change the default jwt authentication converter, and use the default converter `JwtAuthenticationConverter` instead in `AadResourceServerWebSecurityConfigurerAdapter`, it's required when the authorization grant type is `JWT_BEARER`; so we should deprecate the ~~AadOAuth2AuthenticatedPrincipal~~, and ~~AadJwtBearerTokenAuthenticationConverter~~ classes.
 
 ### Research: support this feature in Azure AD B2C starter
 The built-in user flows do not support using JWT client authentication, my test failed, and I create the below  issues to ask MS doc:
